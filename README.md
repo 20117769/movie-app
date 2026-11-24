@@ -1,6 +1,6 @@
 # Movie App
 
-A console app in Kotlin for managing movies and actors, made for the Software Development Tools module at SETU.
+A console app in Kotlin for managing movies and actors, made for the Software Development Tools module.
 
 Movies and actors are linked by roles: a movie has many actors, and an actor plays in many movies.
 

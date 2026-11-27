@@ -1,11 +1,17 @@
 import io.github.oshai.kotlinlogging.KotlinLogging
+
 import model.Movie
+import model.Actor
+
+import service.ActorService
 import service.MovieService
+
 import utils.readNextInt
 import utils.readNextLine
 
 private val logger = KotlinLogging.logger {}
 val movieService = MovieService()
+val actorService = ActorService()
 
 fun mainMenu(): Int {
     print("""
@@ -32,7 +38,7 @@ fun runMenu() {
         input = mainMenu()
         when (input) {
             1 -> runMoviesMenu()
-            2 -> println("Actors are not available yet")
+            2 -> runActorsMenu()
             3 -> println("Roles are not available yet")
             4 -> println("Search is not available yet")
             5 -> println("Reports are not available yet")
@@ -125,6 +131,85 @@ fun deleteMovie() {
 
     if (movieService.deleteMovie(id)) {
         println("Movie deleted")
+    } else {
+        println("Not found")
+    }
+}
+
+fun actorsMenu(): Int {
+    print("""
+         > ----------------------------------
+         > |        ACTORS                  |
+         > ----------------------------------
+         > |   1) Add an actor              |
+         > |   2) List all actors           |
+         > |   3) Update an actor           |
+         > |   4) Delete an actor           |
+         > ----------------------------------
+         > |   0) Back                      |
+         > ----------------------------------
+         > """.trimMargin(">"))
+    return readNextInt("==>> ")
+}
+
+fun runActorsMenu() {
+    var input: Int
+    do {
+        input = actorsMenu()
+        when (input) {
+            1 -> addActor()
+            2 -> listActors()
+            3 -> updateActor()
+            4 -> deleteActor()
+            0 -> println("Back to main menu")
+            else -> println("Invalid Option")
+        }
+    } while (input != 0)
+}
+
+fun addActor() {
+    val name = readNextLine("Name: ")
+    val birthYear = readNextInt("Birth year: ")
+    val nationality = readNextLine("Nationality: ")
+
+    actorService.addActor(Actor(0, name, birthYear, nationality))
+    println("Actor added")
+}
+
+fun listActors() {
+    val actors = actorService.getActors()
+
+    if (actors.isEmpty()) {
+        println("Actors not found")
+    } else {
+        actors.forEach { println(it) }
+    }
+}
+
+fun updateActor() {
+    val id = readNextInt("Enter ID to update: ")
+
+    if (actorService.findActor(id) == null) {
+        println("Not found")
+        return
+    }
+
+    val name = readNextLine("Enter Name: ")
+    val birthYear = readNextInt("Enter Birth year: ")
+    val nationality = readNextLine("Enter Nationality: ")
+
+    if (actorService.updateActor(id, Actor(id, name, birthYear, nationality))) {
+        println("Actor updated")
+    } else {
+        println("Not updated")
+    }
+}
+
+fun deleteActor() {
+    val id = readNextInt("Enter ID to delete: ")
+
+    if (actorService.deleteActor(id)) {
+        println("Actor deleted")
     } else {
         println("Not found")
     }

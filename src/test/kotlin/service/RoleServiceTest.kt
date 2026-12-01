@@ -1,0 +1,175 @@
+package service
+
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Test
+
+class RoleServiceTest {
+
+    private lateinit var emptyRoleService: RoleService
+    private lateinit var populatedRoleService: RoleService
+
+    @BeforeEach
+    fun setUp() {
+        emptyRoleService = RoleService()
+        populatedRoleService = RoleService()
+
+        populatedRoleService.addRole(0, 0, "Char1")
+        populatedRoleService.addRole(0, 1, "Char2")
+        populatedRoleService.addRole(1, 0, "Char3")
+        populatedRoleService.addRole(2, 2, "Char4")
+    }
+
+    @Nested
+    inner class AddRoles {
+        @Test
+        fun `adding a role to an empty service returns true`() {
+            assertTrue(emptyRoleService.addRole(0, 0, "Char1"))
+        }
+
+        @Test
+        fun `adding a role to an empty service stores it`() {
+            emptyRoleService.addRole(0, 0, "Char1")
+            assertEquals(1, emptyRoleService.getRolesForMovie(0).size)
+        }
+
+        @Test
+        fun `adding a role to a populated service increases the number of roles`() {
+            assertEquals(2, populatedRoleService.getRolesForMovie(0).size)
+            populatedRoleService.addRole(0, 2, "Char5")
+            assertEquals(3, populatedRoleService.getRolesForMovie(0).size)
+        }
+
+        @Test
+        fun `adding a duplicate role returns false`() {
+            assertFalse(populatedRoleService.addRole(0, 0, "Other"))
+        }
+
+        @Test
+        fun `adding a duplicate role does not add it`() {
+            populatedRoleService.addRole(0, 0, "Other")
+            assertEquals(2, populatedRoleService.getRolesForMovie(0).size)
+        }
+
+        @Test
+        fun `adding a duplicate role keeps the original character name`() {
+            populatedRoleService.addRole(0, 0, "Other")
+            val role = populatedRoleService.getRolesForMovie(0).first { it.actorId == 0 }
+            assertEquals("Char1", role.characterName)
+        }
+
+        @Test
+        fun `the same actor can be added to a different movie`() {
+            assertTrue(populatedRoleService.addRole(3, 0, "Char5"))
+        }
+
+        @Test
+        fun `the same movie can have a different actor`() {
+            assertTrue(populatedRoleService.addRole(1, 1, "Char5"))
+        }
+
+        @Test
+        fun `adding a role stores correct values`() {
+            val role = populatedRoleService.getRolesForMovie(1).first()
+            assertEquals(1, role.movieId)
+            assertEquals(0, role.actorId)
+            assertEquals("Char3", role.characterName)
+        }
+    }
+
+    @Nested
+    inner class RemoveRoles {
+        @Test
+        fun `removing an existing role returns true`() {
+            assertTrue(populatedRoleService.removeRole(0, 0))
+        }
+
+        @Test
+        fun `removing a non-existing role returns false`() {
+            assertFalse(populatedRoleService.removeRole(5, 5))
+        }
+
+        @Test
+        fun `removing a role with a wrong actor for an existing movie returns false`() {
+            assertFalse(populatedRoleService.removeRole(1, 1))
+        }
+
+        @Test
+        fun `removing from an empty service returns false`() {
+            assertFalse(emptyRoleService.removeRole(0, 0))
+        }
+
+        @Test
+        fun `removing an existing role reduces the number of roles by one`() {
+            populatedRoleService.removeRole(0, 0)
+            assertEquals(1, populatedRoleService.getRolesForMovie(0).size)
+        }
+
+        @Test
+        fun `removing an existing role removes the correct role`() {
+            populatedRoleService.removeRole(0, 0)
+            assertFalse(populatedRoleService.getRolesForMovie(0).any { it.actorId == 0 })
+        }
+
+        @Test
+        fun `removing an existing role does not remove other roles`() {
+            populatedRoleService.removeRole(0, 0)
+            assertTrue(populatedRoleService.getRolesForMovie(0).any { it.actorId == 1 })
+            assertEquals(1, populatedRoleService.getRolesForMovie(1).size)
+            assertEquals(1, populatedRoleService.getRolesForMovie(2).size)
+        }
+
+        @Test
+        fun `a removed role can be added again`() {
+            populatedRoleService.removeRole(0, 0)
+            assertTrue(populatedRoleService.addRole(0, 0, "New"))
+        }
+    }
+
+    @Nested
+    inner class GetRolesForMovie {
+        @Test
+        fun `an empty service returns an empty list`() {
+            assertTrue(emptyRoleService.getRolesForMovie(0).isEmpty())
+        }
+
+        @Test
+        fun `a movie with roles returns all of its roles`() {
+            assertEquals(2, populatedRoleService.getRolesForMovie(0).size)
+        }
+
+        @Test
+        fun `a movie without roles returns an empty list`() {
+            assertTrue(populatedRoleService.getRolesForMovie(9).isEmpty())
+        }
+
+        @Test
+        fun `only roles of the requested movie are returned`() {
+            assertTrue(populatedRoleService.getRolesForMovie(0).all { it.movieId == 0 })
+        }
+    }
+
+    @Nested
+    inner class GetRolesForActor {
+        @Test
+        fun `an empty service returns an empty list`() {
+            assertTrue(emptyRoleService.getRolesForActor(0).isEmpty())
+        }
+
+        @Test
+        fun `an actor with roles returns all of their roles`() {
+            assertEquals(2, populatedRoleService.getRolesForActor(0).size)
+        }
+
+        @Test
+        fun `an actor without roles returns an empty list`() {
+            assertTrue(populatedRoleService.getRolesForActor(9).isEmpty())
+        }
+
+        @Test
+        fun `only roles of the requested actor are returned`() {
+            assertTrue(populatedRoleService.getRolesForActor(0).all { it.actorId == 0 })
+        }
+    }
+}

@@ -1,9 +1,13 @@
 package service
 
+import persistence.XMLSerializer
+
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+
+import java.io.File
 
 class RoleServiceTest {
 
@@ -12,8 +16,8 @@ class RoleServiceTest {
 
     @BeforeEach
     fun setUp() {
-        emptyRoleService = RoleService()
-        populatedRoleService = RoleService()
+        emptyRoleService = RoleService(XMLSerializer(File("roles.xml")))
+        populatedRoleService = RoleService(XMLSerializer(File("roles.xml")))
 
         populatedRoleService.addRole(0, 0, "Char1")
         populatedRoleService.addRole(0, 1, "Char2")
@@ -170,6 +174,52 @@ class RoleServiceTest {
         @Test
         fun `only roles of the requested actor are returned`() {
             assertTrue(populatedRoleService.getRolesForActor(0).all { it.actorId == 0 })
+        }
+    }
+    @Nested
+    inner class PersistenceTests {
+
+        @Test
+        fun `saving and loading an empty collection in XML doesn't crash app`() {
+            val storingRoles = RoleService(XMLSerializer(File("test-roles.xml")))
+            storingRoles.store()
+
+            val loadedRoles = RoleService(XMLSerializer(File("test-roles.xml")))
+            loadedRoles.load()
+
+            assertEquals(0, storingRoles.getRolesForMovie(0).size)
+            assertEquals(0, loadedRoles.getRolesForMovie(0).size)
+        }
+
+        @Test
+        fun `saving roles to XML and then loading them doesn't lose data`() {
+            val storingRoles = RoleService(XMLSerializer(File("test-roles.xml")))
+            storingRoles.addRole(0, 0, "Char1")
+            storingRoles.addRole(0, 1, "Char2")
+            storingRoles.addRole(1, 0, "Char3")
+            storingRoles.store()
+
+            val loadedRoles = RoleService(XMLSerializer(File("test-roles.xml")))
+            loadedRoles.load()
+
+            assertEquals(2, loadedRoles.getRolesForMovie(0).size)
+            assertEquals(1, loadedRoles.getRolesForMovie(1).size)
+            assertEquals(storingRoles.getRolesForMovie(0), loadedRoles.getRolesForMovie(0))
+            assertEquals(storingRoles.getRolesForMovie(1), loadedRoles.getRolesForMovie(1))
+            assertEquals(storingRoles.getRolesForActor(0), loadedRoles.getRolesForActor(0))
+        }
+
+        @Test
+        fun `a loaded role still blocks adding the same actor to the same movie`() {
+            val storingRoles = RoleService(XMLSerializer(File("test-roles.xml")))
+            storingRoles.addRole(0, 0, "Char1")
+            storingRoles.store()
+
+            val loadedRoles = RoleService(XMLSerializer(File("test-roles.xml")))
+            loadedRoles.load()
+
+            assertFalse(loadedRoles.addRole(0, 0, "Other"))
+            assertEquals(1, loadedRoles.getRolesForMovie(0).size)
         }
     }
 }

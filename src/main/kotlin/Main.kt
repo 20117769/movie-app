@@ -3,6 +3,8 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import model.Movie
 import model.Actor
 
+import persistence.XMLSerializer
+
 import service.ActorService
 import service.MovieService
 import service.RoleService
@@ -10,10 +12,12 @@ import service.RoleService
 import utils.readNextInt
 import utils.readNextLine
 
+import java.io.File
+
 private val logger = KotlinLogging.logger {}
-val movieService = MovieService()
-val actorService = ActorService()
-val roleService = RoleService()
+val movieService = MovieService(XMLSerializer(File("movies.xml")))
+val actorService = ActorService(XMLSerializer(File("actors.xml")))
+val roleService = RoleService(XMLSerializer(File("roles.xml")))
 
 fun mainMenu(): Int {
     print("""
@@ -44,7 +48,7 @@ fun runMenu() {
             3 -> runRolesMenu()
             4 -> println("Search is not available yet")
             5 -> println("Reports are not available yet")
-            6 -> println("Save / Load is not available yet")
+            6 -> runSaveLoadMenu()
             0 -> println("Exiting App")
             else -> println("Invalid Option")
         }
@@ -326,5 +330,54 @@ fun listRolesForActor() {
                 println("${movie.title} as ${it.characterName}")
             }
         }
+    }
+}
+
+fun saveLoadMenu(): Int {
+    print("""
+         > ----------------------------------
+         > |        SAVE / LOAD             |
+         > ----------------------------------
+         > |   1) Save all                  |
+         > |   2) Load all                  |
+         > ----------------------------------
+         > |   0) Back                      |
+         > ----------------------------------
+         > """.trimMargin(">"))
+    return readNextInt("==>> ")
+}
+
+fun runSaveLoadMenu() {
+    var input: Int
+    do {
+        input = saveLoadMenu()
+        when (input) {
+            1 -> save()
+            2 -> load()
+            0 -> println("Back to main menu")
+            else -> println("Invalid Option")
+        }
+    } while (input != 0)
+}
+
+fun save() {
+    try {
+        movieService.store()
+        actorService.store()
+        roleService.store()
+        println("Saved")
+    } catch (e: Exception) {
+        System.err.println("Error writing to file: $e")
+    }
+}
+
+fun load() {
+    try {
+        movieService.load()
+        actorService.load()
+        roleService.load()
+        println("Loaded")
+    } catch (e: Exception) {
+        System.err.println("Error reading from file: $e")
     }
 }

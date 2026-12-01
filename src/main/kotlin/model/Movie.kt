@@ -1,7 +1,7 @@
 package model
 
-data class Movie(var id: Int, var title: String, var year: Int, var genre: String, var durationMinutes: Int) {
-
+data class Movie(var id: Int = 0, var title: String = "", var year: Int = 0, var genre: String = "", var durationMinutes: Int = 0)
+{
     override fun toString(): String {
         return """Movie:
         |ID = $id

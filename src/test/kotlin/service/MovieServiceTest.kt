@@ -1,10 +1,15 @@
 package service
 
 import model.Movie
+
+import persistence.XMLSerializer
+
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+
+import java.io.File
 
 class MovieServiceTest {
 
@@ -24,8 +29,8 @@ class MovieServiceTest {
         movie4 = Movie(0, "Title4", 2004, "Action", 104)
         movie5 = Movie(0, "Title5", 2005, "Drama", 105)
 
-        emptyMovieService = MovieService()
-        populatedMovieService = MovieService()
+        emptyMovieService = MovieService(XMLSerializer(File("movies.xml")))
+        populatedMovieService = MovieService(XMLSerializer(File("movies.xml")))
 
         populatedMovieService.addMovie(movie1)
         populatedMovieService.addMovie(movie2)
@@ -190,6 +195,54 @@ class MovieServiceTest {
         fun `finding a deleted movie returns null`() {
             populatedMovieService.deleteMovie(2)
             assertNull(populatedMovieService.findMovie(2))
+        }
+    }
+    @Nested
+    inner class PersistenceTests {
+
+        @Test
+        fun `saving and loading an empty collection in XML doesn't crash app`() {
+            val storingMovies = MovieService(XMLSerializer(File("test-movies.xml")))
+            storingMovies.store()
+
+            val loadedMovies = MovieService(XMLSerializer(File("test-movies.xml")))
+            loadedMovies.load()
+
+            assertEquals(0, storingMovies.getMovies().size)
+            assertEquals(0, loadedMovies.getMovies().size)
+        }
+
+        @Test
+        fun `saving movies to XML and then loading them doesn't lose data`() {
+            val storingMovies = MovieService(XMLSerializer(File("test-movies.xml")))
+            storingMovies.addMovie(movie1)
+            storingMovies.addMovie(movie2)
+            storingMovies.addMovie(movie3)
+            storingMovies.store()
+
+            val loadedMovies = MovieService(XMLSerializer(File("test-movies.xml")))
+            loadedMovies.load()
+
+            assertEquals(3, storingMovies.getMovies().size)
+            assertEquals(3, loadedMovies.getMovies().size)
+            assertEquals(storingMovies.findMovie(0), loadedMovies.findMovie(0))
+            assertEquals(storingMovies.findMovie(1), loadedMovies.findMovie(1))
+            assertEquals(storingMovies.findMovie(2), loadedMovies.findMovie(2))
+        }
+
+        @Test
+        fun `a movie added after loading gets an id after the highest loaded id`() {
+            val storingMovies = MovieService(XMLSerializer(File("test-movies.xml")))
+            storingMovies.addMovie(movie1)
+            storingMovies.addMovie(movie2)
+            storingMovies.store()
+
+            val loadedMovies = MovieService(XMLSerializer(File("test-movies.xml")))
+            loadedMovies.load()
+            loadedMovies.addMovie(movie5)
+
+            assertEquals(2, movie5.id)
+            assertEquals(3, loadedMovies.getMovies().size)
         }
     }
 }

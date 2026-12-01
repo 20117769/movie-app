@@ -197,6 +197,71 @@ class MovieServiceTest {
             assertNull(populatedMovieService.findMovie(2))
         }
     }
+
+    @Nested
+    inner class SearchMethods {
+
+        @Test
+        fun `searching by title finds the movie`() {
+            val result = populatedMovieService.searchMoviesByTitle("Title2")
+            assertEquals(listOf(movie2), result)
+        }
+
+        @Test
+        fun `searching by title ignores case`() {
+            val result = populatedMovieService.searchMoviesByTitle("title3")
+            assertEquals(listOf(movie3), result)
+        }
+
+        @Test
+        fun `searching by part of a title finds all matching movies`() {
+            assertEquals(4, populatedMovieService.searchMoviesByTitle("itle").size)
+        }
+
+        @Test
+        fun `searching by title with no match returns an empty list`() {
+            assertTrue(populatedMovieService.searchMoviesByTitle("zzz").isEmpty())
+        }
+
+        @Test
+        fun `searching by title in an empty service returns an empty list`() {
+            assertTrue(emptyMovieService.searchMoviesByTitle("Title").isEmpty())
+        }
+
+        @Test
+        fun `filtering by genre returns all movies of that genre`() {
+            populatedMovieService.addMovie(movie5)
+            val result = populatedMovieService.getMoviesByGenre("Drama")
+            assertEquals(listOf(movie1, movie5), result)
+        }
+
+        @Test
+        fun `filtering by genre ignores case`() {
+            assertEquals(listOf(movie1), populatedMovieService.getMoviesByGenre("drama"))
+        }
+
+        @Test
+        fun `filtering by a genre with no movies returns an empty list`() {
+            assertTrue(populatedMovieService.getMoviesByGenre("Western").isEmpty())
+        }
+
+        @Test
+        fun `filtering by year returns the movie of that year`() {
+            assertEquals(listOf(movie3), populatedMovieService.getMoviesByYear(2003))
+        }
+
+        @Test
+        fun `filtering by a year with no movies returns an empty list`() {
+            assertTrue(populatedMovieService.getMoviesByYear(1999).isEmpty())
+        }
+
+        @Test
+        fun `filtering in an empty service returns an empty list`() {
+            assertTrue(emptyMovieService.getMoviesByGenre("Drama").isEmpty())
+            assertTrue(emptyMovieService.getMoviesByYear(2001).isEmpty())
+        }
+    }
+
     @Nested
     inner class PersistenceTests {
 

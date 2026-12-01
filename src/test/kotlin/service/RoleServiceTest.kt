@@ -176,6 +176,40 @@ class RoleServiceTest {
             assertTrue(populatedRoleService.getRolesForActor(0).all { it.actorId == 0 })
         }
     }
+
+    @Nested
+    inner class SearchMethods {
+
+        @Test
+        fun `searching by character name finds the role`() {
+            val result = populatedRoleService.searchRolesByCharacterName("Char2")
+            assertEquals(1, result.size)
+            assertEquals("Char2", result[0].characterName)
+        }
+
+        @Test
+        fun `searching by character name ignores case`() {
+            val result = populatedRoleService.searchRolesByCharacterName("char3")
+            assertEquals(1, result.size)
+            assertEquals("Char3", result[0].characterName)
+        }
+
+        @Test
+        fun `searching by part of a character name finds all matching roles`() {
+            assertEquals(4, populatedRoleService.searchRolesByCharacterName("Char").size)
+        }
+
+        @Test
+        fun `searching by character name with no match returns an empty list`() {
+            assertTrue(populatedRoleService.searchRolesByCharacterName("zzz").isEmpty())
+        }
+
+        @Test
+        fun `searching by character name in an empty service returns an empty list`() {
+            assertTrue(emptyRoleService.searchRolesByCharacterName("Char").isEmpty())
+        }
+    }
+
     @Nested
     inner class PersistenceTests {
 

@@ -195,6 +195,60 @@ class ActorServiceTest {
             assertNull(populatedActorService.findActor(2))
         }
     }
+
+    @Nested
+    inner class SearchMethods {
+
+        @Test
+        fun `searching by name finds the actor`() {
+            val result = populatedActorService.searchActorsByName("Name2")
+            assertEquals(listOf(actor2), result)
+        }
+
+        @Test
+        fun `searching by name ignores case`() {
+            val result = populatedActorService.searchActorsByName("name3")
+            assertEquals(listOf(actor3), result)
+        }
+
+        @Test
+        fun `searching by part of a name finds all matching actors`() {
+            assertEquals(4, populatedActorService.searchActorsByName("ame").size)
+        }
+
+        @Test
+        fun `searching by name with no match returns an empty list`() {
+            assertTrue(populatedActorService.searchActorsByName("zzz").isEmpty())
+        }
+
+        @Test
+        fun `searching by name in an empty service returns an empty list`() {
+            assertTrue(emptyActorService.searchActorsByName("Name").isEmpty())
+        }
+
+        @Test
+        fun `filtering by nationality returns all actors of that nationality`() {
+            populatedActorService.addActor(actor5)
+            val result = populatedActorService.getActorsByNationality("Irish")
+            assertEquals(listOf(actor1, actor5), result)
+        }
+
+        @Test
+        fun `filtering by nationality ignores case`() {
+            assertEquals(listOf(actor1), populatedActorService.getActorsByNationality("irish"))
+        }
+
+        @Test
+        fun `filtering by a nationality with no actors returns an empty list`() {
+            assertTrue(populatedActorService.getActorsByNationality("Martian").isEmpty())
+        }
+
+        @Test
+        fun `filtering by nationality in an empty service returns an empty list`() {
+            assertTrue(emptyActorService.getActorsByNationality("Irish").isEmpty())
+        }
+    }
+
     @Nested
     inner class PersistenceTests {
 

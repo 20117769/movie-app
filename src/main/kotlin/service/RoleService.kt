@@ -28,6 +28,9 @@ class RoleService(serializerType: Serializer) {
         return roles.filter { it.actorId == actorId }
     }
 
+    fun searchRolesByCharacterName(name: String): List<Role> =
+        roles.filter { it.characterName.contains(name, ignoreCase = true) }
+
     fun load() {
         val array = serializer.read(Array<Role>::class.java)
         roles = array.toCollection(ArrayList())

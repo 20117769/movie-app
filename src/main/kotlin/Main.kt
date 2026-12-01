@@ -49,6 +49,7 @@ fun runMenu() {
             4 -> println("Search is not available yet")
             5 -> println("Reports are not available yet")
             6 -> runSaveLoadMenu()
+            -99 -> dummyData()
             0 -> println("Exiting App")
             else -> println("Invalid Option")
         }
@@ -380,4 +381,52 @@ fun load() {
     } catch (e: Exception) {
         System.err.println("Error reading from file: $e")
     }
+}
+
+fun dummyData() {
+    movieService.addMovie(Movie(0, "The Dark Knight", 2008, "Action", 152))
+    movieService.addMovie(Movie(0, "Interstellar", 2014, "Sci-Fi", 169))
+    movieService.addMovie(Movie(0, "Inception", 2010, "Sci-Fi", 148))
+    movieService.addMovie(Movie(0, "The Matrix", 1999, "Sci-Fi", 136))
+    movieService.addMovie(Movie(0, "Home Alone", 1990, "Comedy", 103))
+    movieService.addMovie(Movie(0, "John Wick", 2014, "Action", 101))
+
+    actorService.addActor(Actor(0, "Christian Bale", 1974, "British"))
+    actorService.addActor(Actor(0, "Heath Ledger", 1979, "Australian"))
+    actorService.addActor(Actor(0, "Michael Caine", 1933, "British"))
+    actorService.addActor(Actor(0, "Cillian Murphy", 1976, "Irish"))
+    actorService.addActor(Actor(0, "Matthew McConaughey", 1969, "American"))
+    actorService.addActor(Actor(0, "Anne Hathaway", 1982, "American"))
+    actorService.addActor(Actor(0, "Leonardo DiCaprio", 1974, "American"))
+    actorService.addActor(Actor(0, "Tom Hardy", 1977, "British"))
+    actorService.addActor(Actor(0, "Keanu Reeves", 1964, "Canadian"))
+    actorService.addActor(Actor(0, "Laurence Fishburne", 1961, "American"))
+    actorService.addActor(Actor(0, "Macaulay Culkin", 1980, "American"))
+    actorService.addActor(Actor(0, "Joe Pesci", 1943, "American"))
+    actorService.addActor(Actor(0, "Willem Dafoe", 1955, "American"))
+
+    roleService.addRole(0, 0, "Bruce Wayne")
+    roleService.addRole(0, 1, "Joker")
+    roleService.addRole(0, 2, "Alfred Pennyworth")
+    roleService.addRole(0, 3, "Scarecrow")
+
+    roleService.addRole(1, 4, "Cooper")
+    roleService.addRole(1, 5, "Amelia Brand")
+    roleService.addRole(1, 2, "Professor Brand")
+
+    roleService.addRole(2, 6, "Dom Cobb")
+    roleService.addRole(2, 3, "Robert Fischer")
+    roleService.addRole(2, 7, "Eames")
+    roleService.addRole(2, 2, "Miles")
+
+    roleService.addRole(3, 8, "Neo")
+    roleService.addRole(3, 9, "Morpheus")
+
+    roleService.addRole(4, 10, "Kevin McCallister")
+    roleService.addRole(4, 11, "Harry Lyme")
+
+    roleService.addRole(5, 8, "John Wick")
+    roleService.addRole(5, 12, "Marcus")
+
+    println("Dummy data added")
 }

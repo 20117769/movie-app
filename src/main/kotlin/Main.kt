@@ -5,6 +5,7 @@ import model.Actor
 
 import service.ActorService
 import service.MovieService
+import service.RoleService
 
 import utils.readNextInt
 import utils.readNextLine
@@ -12,6 +13,7 @@ import utils.readNextLine
 private val logger = KotlinLogging.logger {}
 val movieService = MovieService()
 val actorService = ActorService()
+val roleService = RoleService()
 
 fun mainMenu(): Int {
     print("""
@@ -39,7 +41,7 @@ fun runMenu() {
         when (input) {
             1 -> runMoviesMenu()
             2 -> runActorsMenu()
-            3 -> println("Roles are not available yet")
+            3 -> runRolesMenu()
             4 -> println("Search is not available yet")
             5 -> println("Reports are not available yet")
             6 -> println("Save / Load is not available yet")
@@ -212,5 +214,117 @@ fun deleteActor() {
         println("Actor deleted")
     } else {
         println("Not found")
+    }
+}
+
+fun rolesMenu(): Int {
+    print("""
+         > ----------------------------------
+         > |        ROLES                   |
+         > ----------------------------------
+         > |   1) Add a role                |
+         > |   2) Remove a role             |
+         > |   3) List roles of a movie     |
+         > |   4) List roles of an actor    |
+         > ----------------------------------
+         > |   0) Back                      |
+         > ----------------------------------
+         > """.trimMargin(">"))
+    return readNextInt("==>> ")
+}
+
+fun runRolesMenu() {
+    var input: Int
+    do {
+        input = rolesMenu()
+        when (input) {
+            1 -> addRole()
+            2 -> removeRole()
+            3 -> listRolesForMovie()
+            4 -> listRolesForActor()
+            0 -> println("Back to main menu")
+            else -> println("Invalid Option")
+        }
+    } while (input != 0)
+}
+
+fun addRole() {
+    val movieId = readNextInt("Movie ID: ")
+    if (movieService.findMovie(movieId) == null) {
+        println("Movie not found")
+        return
+    }
+
+    val actorId = readNextInt("Actor ID: ")
+    if (actorService.findActor(actorId) == null) {
+        println("Actor not found")
+        return
+    }
+
+    val characterName = readNextLine("Character name: ")
+
+    if (roleService.addRole(movieId, actorId, characterName)) {
+        println("Role added")
+    } else {
+        println("This actor is already in this movie")
+    }
+}
+
+fun removeRole() {
+    val movieId = readNextInt("Movie ID: ")
+    val actorId = readNextInt("Actor ID: ")
+
+    if (roleService.removeRole(movieId, actorId)) {
+        println("Role removed")
+    } else {
+        println("Not found")
+    }
+}
+
+fun listRolesForMovie() {
+    val movieId = readNextInt("Movie ID: ")
+    val movie = movieService.findMovie(movieId)
+
+    if (movie == null) {
+        println("Movie not found")
+        return
+    }
+
+    val roles = roleService.getRolesForMovie(movieId)
+
+    if (roles.isEmpty()) {
+        println("No roles for this movie")
+    } else {
+        println("Roles in ${movie.title}:")
+        roles.forEach {
+            val actor = actorService.findActor(it.actorId)
+            if (actor != null) {
+                println("${actor.name} as ${it.characterName}")
+            }
+        }
+    }
+}
+
+fun listRolesForActor() {
+    val actorId = readNextInt("Actor ID: ")
+    val actor = actorService.findActor(actorId)
+
+    if (actor == null) {
+        println("Actor not found")
+        return
+    }
+
+    val roles = roleService.getRolesForActor(actorId)
+
+    if (roles.isEmpty()) {
+        println("No roles for this actor")
+    } else {
+        println("Roles of ${actor.name}:")
+        roles.forEach {
+            val movie = movieService.findMovie(it.movieId)
+            if (movie != null) {
+                println("${movie.title} as ${it.characterName}")
+            }
+        }
     }
 }

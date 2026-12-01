@@ -45,4 +45,10 @@ class ActorService(serializerType: Serializer) {
     fun store() {
         serializer.write(actors)
     }
+
+    fun searchActorsByName(name: String): List<Actor> =
+        actors.filter { it.name.contains(name, ignoreCase = true) }
+
+    fun getActorsByNationality(nationality: String): List<Actor> =
+        actors.filter { it.nationality.equals(nationality, ignoreCase = true) }
 }

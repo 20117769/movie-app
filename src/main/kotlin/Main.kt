@@ -46,7 +46,7 @@ fun runMenu() {
             1 -> runMoviesMenu()
             2 -> runActorsMenu()
             3 -> runRolesMenu()
-            4 -> println("Search is not available yet")
+            4 -> runSearchMenu()
             5 -> println("Reports are not available yet")
             6 -> runSaveLoadMenu()
             -99 -> dummyData()
@@ -359,6 +359,113 @@ fun runSaveLoadMenu() {
             else -> println("Invalid Option")
         }
     } while (input != 0)
+}
+
+fun searchMenu(): Int {
+    print("""
+         > ----------------------------------
+         > |        SEARCH                  |
+         > ----------------------------------
+         > |   1) Search movies by title    |
+         > |   2) Movies by genre           |
+         > |   3) Movies by year            |
+         > |   4) Search actors by name     |
+         > |   5) Actors by nationality     |
+         > |   6) Search roles by character |
+         > ----------------------------------
+         > |   0) Back                      |
+         > ----------------------------------
+         > """.trimMargin(">"))
+    return readNextInt("==>> ")
+}
+
+fun runSearchMenu() {
+    var input: Int
+    do {
+        input = searchMenu()
+        when (input) {
+            1 -> searchMoviesByTitle()
+            2 -> searchMoviesByGenre()
+            3 -> searchMoviesByYear()
+            4 -> searchActorsByName()
+            5 -> searchActorsByNationality()
+            6 -> searchRolesByCharacterName()
+            0 -> println("Back to main menu")
+            else -> println("Invalid Option")
+        }
+    } while (input != 0)
+}
+
+fun searchMoviesByTitle() {
+    val title = readNextLine("Title contains: ")
+    val movies = movieService.searchMoviesByTitle(title)
+
+    if (movies.isEmpty()) {
+        println("No movies found")
+    } else {
+        movies.forEach { println(it) }
+    }
+}
+
+fun searchMoviesByGenre() {
+    val genre = readNextLine("Genre: ")
+    val movies = movieService.getMoviesByGenre(genre)
+
+    if (movies.isEmpty()) {
+        println("No movies found")
+    } else {
+        movies.forEach { println(it) }
+    }
+}
+
+fun searchMoviesByYear() {
+    val year = readNextInt("Year: ")
+    val movies = movieService.getMoviesByYear(year)
+
+    if (movies.isEmpty()) {
+        println("No movies found")
+    } else {
+        movies.forEach { println(it) }
+    }
+}
+
+fun searchActorsByName() {
+    val name = readNextLine("Name contains: ")
+    val actors = actorService.searchActorsByName(name)
+
+    if (actors.isEmpty()) {
+        println("No actors found")
+    } else {
+        actors.forEach { println(it) }
+    }
+}
+
+fun searchActorsByNationality() {
+    val nationality = readNextLine("Nationality: ")
+    val actors = actorService.getActorsByNationality(nationality)
+
+    if (actors.isEmpty()) {
+        println("No actors found")
+    } else {
+        actors.forEach { println(it) }
+    }
+}
+
+fun searchRolesByCharacterName() {
+    val name = readNextLine("Character name contains: ")
+    val roles = roleService.searchRolesByCharacterName(name)
+
+    if (roles.isEmpty()) {
+        println("No roles found")
+    } else {
+        roles.forEach {
+            val movie = movieService.findMovie(it.movieId)
+            val actor = actorService.findActor(it.actorId)
+            if (movie != null && actor != null) {
+                println("${it.characterName}: ${actor.name} in ${movie.title}")
+            }
+        }
+    }
 }
 
 fun save() {

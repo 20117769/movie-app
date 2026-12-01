@@ -45,4 +45,13 @@ class MovieService(serializerType: Serializer) {
     fun store() {
         serializer.write(movies)
     }
+
+    fun searchMoviesByTitle(title: String): List<Movie> =
+        movies.filter { it.title.contains(title, ignoreCase = true) }
+
+    fun getMoviesByGenre(genre: String): List<Movie> =
+        movies.filter { it.genre.equals(genre, ignoreCase = true) }
+
+    fun getMoviesByYear(year: Int): List<Movie> =
+        movies.filter { it.year == year }
 }

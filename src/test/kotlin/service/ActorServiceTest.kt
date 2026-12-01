@@ -1,10 +1,15 @@
 package service
 
 import model.Actor
+
+import persistence.XMLSerializer
+
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+
+import java.io.File
 
 class ActorServiceTest {
 
@@ -24,8 +29,8 @@ class ActorServiceTest {
         actor4 = Actor(0, "Name4", 1994, "Polish")
         actor5 = Actor(0, "Name5", 1975, "Irish")
 
-        emptyActorService = ActorService()
-        populatedActorService = ActorService()
+        emptyActorService = ActorService(XMLSerializer(File("actors.xml")))
+        populatedActorService = ActorService(XMLSerializer(File("actors.xml")))
 
         populatedActorService.addActor(actor1)
         populatedActorService.addActor(actor2)
@@ -188,6 +193,54 @@ class ActorServiceTest {
         fun `finding a deleted actor returns null`() {
             populatedActorService.deleteActor(2)
             assertNull(populatedActorService.findActor(2))
+        }
+    }
+    @Nested
+    inner class PersistenceTests {
+
+        @Test
+        fun `saving and loading an empty collection in XML doesn't crash app`() {
+            val storingActors = ActorService(XMLSerializer(File("test-actors.xml")))
+            storingActors.store()
+
+            val loadedActors = ActorService(XMLSerializer(File("test-actors.xml")))
+            loadedActors.load()
+
+            assertEquals(0, storingActors.getActors().size)
+            assertEquals(0, loadedActors.getActors().size)
+        }
+
+        @Test
+        fun `saving actors to XML and then loading them doesn't lose data`() {
+            val storingActors = ActorService(XMLSerializer(File("test-actors.xml")))
+            storingActors.addActor(actor1)
+            storingActors.addActor(actor2)
+            storingActors.addActor(actor3)
+            storingActors.store()
+
+            val loadedActors = ActorService(XMLSerializer(File("test-actors.xml")))
+            loadedActors.load()
+
+            assertEquals(3, storingActors.getActors().size)
+            assertEquals(3, loadedActors.getActors().size)
+            assertEquals(storingActors.findActor(0), loadedActors.findActor(0))
+            assertEquals(storingActors.findActor(1), loadedActors.findActor(1))
+            assertEquals(storingActors.findActor(2), loadedActors.findActor(2))
+        }
+
+        @Test
+        fun `an actor added after loading gets an id after the highest loaded id`() {
+            val storingActors = ActorService(XMLSerializer(File("test-actors.xml")))
+            storingActors.addActor(actor1)
+            storingActors.addActor(actor2)
+            storingActors.store()
+
+            val loadedActors = ActorService(XMLSerializer(File("test-actors.xml")))
+            loadedActors.load()
+            loadedActors.addActor(actor5)
+
+            assertEquals(2, actor5.id)
+            assertEquals(3, loadedActors.getActors().size)
         }
     }
 }

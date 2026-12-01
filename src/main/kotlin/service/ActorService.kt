@@ -1,10 +1,12 @@
 package service
 
 import model.Actor
+import persistence.Serializer
 
-class ActorService {
+class ActorService(serializerType: Serializer) {
 
-    private val actors = ArrayList<Actor>()
+    private var serializer: Serializer = serializerType
+    private var actors = ArrayList<Actor>()
     private var lastId = 0
 
     private fun getId(): Int = lastId++
@@ -33,4 +35,14 @@ class ActorService {
     }
 
     fun findActor(id: Int): Actor? = actors.find { it.id == id }
+
+    fun load() {
+        val array = serializer.read(Array<Actor>::class.java)
+        actors = array.toCollection(ArrayList())
+        lastId = (actors.maxOfOrNull { it.id } ?: -1) + 1
+    }
+
+    fun store() {
+        serializer.write(actors)
+    }
 }

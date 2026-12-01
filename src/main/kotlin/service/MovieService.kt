@@ -1,10 +1,12 @@
 package service
 
 import model.Movie
+import persistence.Serializer
 
-class MovieService {
+class MovieService(serializerType: Serializer) {
 
-    private val movies = ArrayList<Movie>()
+    private var serializer: Serializer = serializerType
+    private var movies = ArrayList<Movie>()
     private var lastId = 0
 
     private fun getId(): Int = lastId++
@@ -33,4 +35,14 @@ class MovieService {
     }
 
     fun findMovie(id: Int): Movie? = movies.find { it.id == id }
+
+    fun load() {
+        val array = serializer.read(Array<Movie>::class.java)
+        movies = array.toCollection(ArrayList())
+        lastId = (movies.maxOfOrNull { it.id } ?: -1) + 1
+    }
+
+    fun store() {
+        serializer.write(movies)
+    }
 }

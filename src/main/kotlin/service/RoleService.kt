@@ -1,10 +1,12 @@
 package service
 
 import model.Role
+import persistence.Serializer
 
-class RoleService {
+class RoleService(serializerType: Serializer) {
 
-    private val roles = ArrayList<Role>()
+    private var serializer: Serializer = serializerType
+    private var roles = ArrayList<Role>()
 
     fun addRole(movieId: Int, actorId: Int, characterName: String): Boolean {
         if (roles.any { it.movieId == movieId && it.actorId == actorId }) {
@@ -24,5 +26,14 @@ class RoleService {
 
     fun getRolesForActor(actorId: Int): List<Role> {
         return roles.filter { it.actorId == actorId }
+    }
+
+    fun load() {
+        val array = serializer.read(Array<Role>::class.java)
+        roles = array.toCollection(ArrayList())
+    }
+
+    fun store() {
+        serializer.write(roles)
     }
 }

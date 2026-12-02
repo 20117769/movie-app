@@ -17,4 +17,8 @@ class XMLSerializer(private val file: File) : Serializer {
     override fun <T> read(classType: Class<T>): T {
         return mapper.readValue(file, classType)
     }
+
+    override fun delete(): Boolean {
+        return file.delete()
+    }
 }

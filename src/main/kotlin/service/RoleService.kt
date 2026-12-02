@@ -39,4 +39,11 @@ class RoleService(serializerType: Serializer) {
     fun store() {
         serializer.write(roles)
     }
+
+    fun deleteSavedFile(): Boolean = serializer.delete()
+
+    fun numberOfRoles(): Int = roles.size
+
+    fun getRoleCountByActor(): List<Pair<Int, Int>> =
+        roles.groupingBy { it.actorId }.eachCount().toList().sortedByDescending { it.second }
 }

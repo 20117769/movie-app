@@ -11,6 +11,7 @@ import service.RoleService
 
 import utils.readNextInt
 import utils.readNextLine
+import utils.readNextChar
 
 import java.io.File
 
@@ -47,7 +48,7 @@ fun runMenu() {
             2 -> runActorsMenu()
             3 -> runRolesMenu()
             4 -> runSearchMenu()
-            5 -> println("Reports are not available yet")
+            5 -> runReportsMenu()
             6 -> runSaveLoadMenu()
             -99 -> dummyData()
             0 -> println("Exiting App")
@@ -341,6 +342,7 @@ fun saveLoadMenu(): Int {
          > ----------------------------------
          > |   1) Save all                  |
          > |   2) Load all                  |
+         > |   3) Delete saved files        |
          > ----------------------------------
          > |   0) Back                      |
          > ----------------------------------
@@ -355,6 +357,7 @@ fun runSaveLoadMenu() {
         when (input) {
             1 -> save()
             2 -> load()
+            3 -> deleteSavedFiles()
             0 -> println("Back to main menu")
             else -> println("Invalid Option")
         }
@@ -468,6 +471,86 @@ fun searchRolesByCharacterName() {
     }
 }
 
+fun reportsMenu(): Int {
+    print("""
+         > ----------------------------------
+         > |        REPORTS                 |
+         > ----------------------------------
+         > |   1) Summary                   |
+         > |   2) Movies per genre          |
+         > |   3) Actors per nationality    |
+         > |   4) Busiest actors            |
+         > ----------------------------------
+         > |   0) Back                      |
+         > ----------------------------------
+         > """.trimMargin(">"))
+    return readNextInt("==>> ")
+}
+
+fun runReportsMenu() {
+    var input: Int
+    do {
+        input = reportsMenu()
+        when (input) {
+            1 -> printSummaryReport()
+            2 -> printMoviesPerGenre()
+            3 -> printActorsPerNationality()
+            4 -> printBusiestActors()
+            0 -> println("Back to main menu")
+            else -> println("Invalid Option")
+        }
+    } while (input != 0)
+}
+
+fun printSummaryReport() {
+    println("SUMMARY REPORT")
+    println("Movies: ${movieService.numberOfMovies()}")
+    println("Actors: ${actorService.numberOfActors()}")
+    println("Roles: ${roleService.numberOfRoles()}")
+}
+
+fun printMoviesPerGenre() {
+    val counts = movieService.getMovieCountByGenre()
+
+    if (counts.isEmpty()) {
+        println("No movies found")
+    } else {
+        println("MOVIES PER GENRE")
+        counts.forEach { (genre, count) ->
+            println("${genre.replaceFirstChar { it.uppercase() }}: $count")
+        }
+    }
+}
+
+fun printActorsPerNationality() {
+    val counts = actorService.getActorCountByNationality()
+
+    if (counts.isEmpty()) {
+        println("No actors found")
+    } else {
+        println("ACTORS PER NATIONALITY")
+        counts.forEach { (nationality, count) ->
+            println("${nationality.replaceFirstChar { it.uppercase() }}: $count")
+        }
+    }
+}
+
+fun printBusiestActors() {
+    val counts = roleService.getRoleCountByActor()
+
+    if (counts.isEmpty()) {
+        println("No roles found")
+    } else {
+        println("BUSIEST ACTORS")
+        counts.forEach { (actorId, count) ->
+            val actor = actorService.findActor(actorId)
+            if (actor != null) {
+                println("${actor.name}: $count")
+            }
+        }
+    }
+}
+
 fun save() {
     try {
         movieService.store()
@@ -487,6 +570,26 @@ fun load() {
         println("Loaded")
     } catch (e: Exception) {
         System.err.println("Error reading from file: $e")
+    }
+}
+
+fun deleteSavedFiles() {
+    val answer = readNextChar("Delete all saved files? (y/n): ")
+
+    if (answer == 'y' || answer == 'Y') {
+        val results = listOf(
+            movieService.deleteSavedFile(),
+            actorService.deleteSavedFile(),
+            roleService.deleteSavedFile()
+        )
+
+        if (results.any { it }) {
+            println("Saved files deleted")
+        } else {
+            println("No saved files found")
+        }
+    } else {
+        println("Cancelled")
     }
 }
 

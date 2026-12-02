@@ -250,6 +250,75 @@ class ActorServiceTest {
     }
 
     @Nested
+    inner class ReportMethods {
+
+        @Test
+        fun `number of actors is 0 for an empty service`() {
+            assertEquals(0, emptyActorService.numberOfActors())
+        }
+
+        @Test
+        fun `number of actors counts all actors`() {
+            assertEquals(4, populatedActorService.numberOfActors())
+        }
+
+        @Test
+        fun `nationality counts are empty for an empty service`() {
+            assertTrue(emptyActorService.getActorCountByNationality().isEmpty())
+        }
+
+        @Test
+        fun `nationality counts show one actor for each nationality`() {
+            val counts = populatedActorService.getActorCountByNationality()
+            assertEquals(4, counts.size)
+            assertEquals(1, counts["irish"])
+        }
+
+        @Test
+        fun `nationality counts add up actors of the same nationality`() {
+            populatedActorService.addActor(actor5)
+            assertEquals(2, populatedActorService.getActorCountByNationality()["irish"])
+        }
+
+        @Test
+        fun `nationality counts ignore case`() {
+            populatedActorService.addActor(Actor(0, "Name6", 1976, "IRISH"))
+            assertEquals(2, populatedActorService.getActorCountByNationality()["irish"])
+        }
+    }
+
+    @Nested
+    inner class DeleteSavedFile {
+
+        @Test
+        fun `deleting the saved file returns true and removes the file`() {
+            val service = ActorService(XMLSerializer(File("test-actors-delete.xml")))
+            service.addActor(actor1)
+            service.store()
+            assertTrue(File("test-actors-delete.xml").exists())
+
+            assertTrue(service.deleteSavedFile())
+            assertFalse(File("test-actors-delete.xml").exists())
+        }
+
+        @Test
+        fun `deleting when there is no saved file returns false`() {
+            val service = ActorService(XMLSerializer(File("test-actors-missing.xml")))
+            assertFalse(service.deleteSavedFile())
+        }
+
+        @Test
+        fun `loading after the saved file is deleted throws an exception`() {
+            val service = ActorService(XMLSerializer(File("test-actors-delete.xml")))
+            service.addActor(actor1)
+            service.store()
+            service.deleteSavedFile()
+
+            assertThrows(Exception::class.java) { service.load() }
+        }
+    }
+
+    @Nested
     inner class PersistenceTests {
 
         @Test

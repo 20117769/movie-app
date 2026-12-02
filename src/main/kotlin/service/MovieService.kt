@@ -46,6 +46,8 @@ class MovieService(serializerType: Serializer) {
         serializer.write(movies)
     }
 
+    fun deleteSavedFile(): Boolean = serializer.delete()
+
     fun searchMoviesByTitle(title: String): List<Movie> =
         movies.filter { it.title.contains(title, ignoreCase = true) }
 
@@ -54,4 +56,9 @@ class MovieService(serializerType: Serializer) {
 
     fun getMoviesByYear(year: Int): List<Movie> =
         movies.filter { it.year == year }
+
+    fun numberOfMovies(): Int = movies.size
+
+    fun getMovieCountByGenre(): Map<String, Int> =
+        movies.groupingBy { it.genre.lowercase() }.eachCount()
 }

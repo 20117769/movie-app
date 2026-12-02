@@ -46,9 +46,18 @@ class ActorService(serializerType: Serializer) {
         serializer.write(actors)
     }
 
+    fun deleteSavedFile(): Boolean = serializer.delete()
+
     fun searchActorsByName(name: String): List<Actor> =
         actors.filter { it.name.contains(name, ignoreCase = true) }
 
     fun getActorsByNationality(nationality: String): List<Actor> =
         actors.filter { it.nationality.equals(nationality, ignoreCase = true) }
+
+    fun numberOfActors(): Int = actors.size
+
+    fun getActorCountByNationality(): Map<String, Int> =
+        actors.groupingBy { it.nationality.lowercase() }.eachCount()
+
+
 }

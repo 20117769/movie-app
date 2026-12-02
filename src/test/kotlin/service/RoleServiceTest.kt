@@ -132,6 +132,84 @@ class RoleServiceTest {
     }
 
     @Nested
+    inner class RemoveRolesForMovie {
+        @Test
+        fun `removing the roles of a movie returns how many were removed`() {
+            assertEquals(2, populatedRoleService.removeRolesForMovie(0))
+            assertEquals(1, populatedRoleService.removeRolesForMovie(1))
+        }
+
+        @Test
+        fun `removing the roles of a movie without roles returns zero`() {
+            assertEquals(0, populatedRoleService.removeRolesForMovie(9))
+        }
+
+        @Test
+        fun `removing the roles of a movie from an empty service returns zero`() {
+            assertEquals(0, emptyRoleService.removeRolesForMovie(0))
+        }
+
+        @Test
+        fun `removing the roles of a movie leaves it with no roles`() {
+            populatedRoleService.removeRolesForMovie(0)
+            assertTrue(populatedRoleService.getRolesForMovie(0).isEmpty())
+        }
+
+        @Test
+        fun `removing the roles of a movie does not remove the roles of other movies`() {
+            populatedRoleService.removeRolesForMovie(0)
+            assertEquals(1, populatedRoleService.getRolesForMovie(1).size)
+            assertEquals(1, populatedRoleService.getRolesForMovie(2).size)
+        }
+
+        @Test
+        fun `removing the roles of a movie removes them from the actors too`() {
+            populatedRoleService.removeRolesForMovie(0)
+            assertEquals(1, populatedRoleService.getRolesForActor(0).size)
+            assertTrue(populatedRoleService.getRolesForActor(1).isEmpty())
+        }
+    }
+
+    @Nested
+    inner class RemoveRolesForActor {
+        @Test
+        fun `removing the roles of an actor returns how many were removed`() {
+            assertEquals(2, populatedRoleService.removeRolesForActor(0))
+            assertEquals(1, populatedRoleService.removeRolesForActor(1))
+        }
+
+        @Test
+        fun `removing the roles of an actor without roles returns zero`() {
+            assertEquals(0, populatedRoleService.removeRolesForActor(9))
+        }
+
+        @Test
+        fun `removing the roles of an actor from an empty service returns zero`() {
+            assertEquals(0, emptyRoleService.removeRolesForActor(0))
+        }
+
+        @Test
+        fun `removing the roles of an actor leaves the actor with no roles`() {
+            populatedRoleService.removeRolesForActor(0)
+            assertTrue(populatedRoleService.getRolesForActor(0).isEmpty())
+        }
+
+        @Test
+        fun `removing the roles of an actor does not remove the roles of other actors`() {
+            populatedRoleService.removeRolesForActor(0)
+            assertEquals(1, populatedRoleService.getRolesForActor(1).size)
+            assertEquals(1, populatedRoleService.getRolesForActor(2).size)
+        }
+
+        @Test
+        fun `removing the roles of an actor removes them from the movies too`() {
+            populatedRoleService.removeRolesForActor(0)
+            assertEquals(1, populatedRoleService.getRolesForMovie(0).size)
+            assertTrue(populatedRoleService.getRolesForMovie(1).isEmpty())
+        }
+    }
+
+    @Nested
     inner class GetRolesForMovie {
         @Test
         fun `an empty service returns an empty list`() {

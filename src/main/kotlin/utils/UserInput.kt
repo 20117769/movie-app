@@ -66,3 +66,21 @@ fun readNextBoolean(prompt: String = ""): Boolean {
     }
 }
 
+fun readNextNonBlankLine(prompt: String = ""): String {
+    var value = readNextLine(prompt)
+    while (value.isBlank()) {
+        println("Please enter some text.")
+        value = readNextLine(prompt)
+    }
+    return value
+}
+
+fun readNextIntInRange(prompt: String = "", min: Int, max: Int): Int {
+    var value = readNextInt(prompt)
+    while (value < min || value > max) {
+        println("Please enter a number from $min to $max.")
+        value = readNextInt(prompt)
+    }
+    return value
+}
+

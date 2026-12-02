@@ -263,6 +263,75 @@ class MovieServiceTest {
     }
 
     @Nested
+    inner class ReportMethods {
+
+        @Test
+        fun `number of movies is 0 for an empty service`() {
+            assertEquals(0, emptyMovieService.numberOfMovies())
+        }
+
+        @Test
+        fun `number of movies counts all movies`() {
+            assertEquals(4, populatedMovieService.numberOfMovies())
+        }
+
+        @Test
+        fun `genre counts are empty for an empty service`() {
+            assertTrue(emptyMovieService.getMovieCountByGenre().isEmpty())
+        }
+
+        @Test
+        fun `genre counts show one movie for each genre`() {
+            val counts = populatedMovieService.getMovieCountByGenre()
+            assertEquals(4, counts.size)
+            assertEquals(1, counts["drama"])
+        }
+
+        @Test
+        fun `genre counts add up movies of the same genre`() {
+            populatedMovieService.addMovie(movie5)
+            assertEquals(2, populatedMovieService.getMovieCountByGenre()["drama"])
+        }
+
+        @Test
+        fun `genre counts ignore case`() {
+            populatedMovieService.addMovie(Movie(0, "Title6", 2006, "DRAMA", 106))
+            assertEquals(2, populatedMovieService.getMovieCountByGenre()["drama"])
+        }
+    }
+
+    @Nested
+    inner class DeleteSavedFile {
+
+        @Test
+        fun `deleting the saved file returns true and removes the file`() {
+            val service = MovieService(XMLSerializer(File("test-movies-delete.xml")))
+            service.addMovie(movie1)
+            service.store()
+            assertTrue(File("test-movies-delete.xml").exists())
+
+            assertTrue(service.deleteSavedFile())
+            assertFalse(File("test-movies-delete.xml").exists())
+        }
+
+        @Test
+        fun `deleting when there is no saved file returns false`() {
+            val service = MovieService(XMLSerializer(File("test-movies-missing.xml")))
+            assertFalse(service.deleteSavedFile())
+        }
+
+        @Test
+        fun `loading after the saved file is deleted throws an exception`() {
+            val service = MovieService(XMLSerializer(File("test-movies-delete.xml")))
+            service.addMovie(movie1)
+            service.store()
+            service.deleteSavedFile()
+
+            assertThrows(Exception::class.java) { service.load() }
+        }
+    }
+
+    @Nested
     inner class PersistenceTests {
 
         @Test

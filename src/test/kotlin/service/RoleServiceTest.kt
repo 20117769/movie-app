@@ -211,6 +211,68 @@ class RoleServiceTest {
     }
 
     @Nested
+    inner class ReportMethods {
+
+        @Test
+        fun `number of roles is 0 for an empty service`() {
+            assertEquals(0, emptyRoleService.numberOfRoles())
+        }
+
+        @Test
+        fun `number of roles counts all roles`() {
+            assertEquals(4, populatedRoleService.numberOfRoles())
+        }
+
+        @Test
+        fun `role counts are empty for an empty service`() {
+            assertTrue(emptyRoleService.getRoleCountByActor().isEmpty())
+        }
+
+        @Test
+        fun `role counts list actors by number of roles`() {
+            assertEquals(listOf(Pair(0, 2), Pair(1, 1), Pair(2, 1)), populatedRoleService.getRoleCountByActor())
+        }
+
+        @Test
+        fun `the actor with the most roles comes first`() {
+            populatedRoleService.addRole(1, 2, "Char5")
+            populatedRoleService.addRole(3, 2, "Char6")
+            assertEquals(Pair(2, 3), populatedRoleService.getRoleCountByActor()[0])
+        }
+    }
+
+    @Nested
+    inner class DeleteSavedFile {
+
+        @Test
+        fun `deleting the saved file returns true and removes the file`() {
+            val service = RoleService(XMLSerializer(File("test-roles-delete.xml")))
+            service.addRole(0, 0, "Char1")
+            service.store()
+            assertTrue(File("test-roles-delete.xml").exists())
+
+            assertTrue(service.deleteSavedFile())
+            assertFalse(File("test-roles-delete.xml").exists())
+        }
+
+        @Test
+        fun `deleting when there is no saved file returns false`() {
+            val service = RoleService(XMLSerializer(File("test-roles-missing.xml")))
+            assertFalse(service.deleteSavedFile())
+        }
+
+        @Test
+        fun `loading after the saved file is deleted throws an exception`() {
+            val service = RoleService(XMLSerializer(File("test-roles-delete.xml")))
+            service.addRole(0, 0, "Char1")
+            service.store()
+            service.deleteSavedFile()
+
+            assertThrows(Exception::class.java) { service.load() }
+        }
+    }
+
+    @Nested
     inner class PersistenceTests {
 
         @Test

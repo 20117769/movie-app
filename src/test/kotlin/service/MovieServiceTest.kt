@@ -1,18 +1,19 @@
 package service
 
 import model.Movie
-
-import persistence.XMLSerializer
-
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
-
+import persistence.XMLSerializer
 import java.io.File
 
 class MovieServiceTest {
-
     private lateinit var emptyMovieService: MovieService
     private lateinit var populatedMovieService: MovieService
     private lateinit var movie1: Movie
@@ -200,7 +201,6 @@ class MovieServiceTest {
 
     @Nested
     inner class SearchMethods {
-
         @Test
         fun `searching by title finds the movie`() {
             val result = populatedMovieService.searchMoviesByTitle("Title2")
@@ -264,7 +264,6 @@ class MovieServiceTest {
 
     @Nested
     inner class ReportMethods {
-
         @Test
         fun `number of movies is 0 for an empty service`() {
             assertEquals(0, emptyMovieService.numberOfMovies())
@@ -302,7 +301,6 @@ class MovieServiceTest {
 
     @Nested
     inner class DeleteSavedFile {
-
         @Test
         fun `deleting the saved file returns true and removes the file`() {
             val service = MovieService(XMLSerializer(File("test-movies-delete.xml")))
@@ -333,7 +331,6 @@ class MovieServiceTest {
 
     @Nested
     inner class PersistenceTests {
-
         @Test
         fun `saving and loading an empty collection in XML doesn't crash app`() {
             val storingMovies = MovieService(XMLSerializer(File("test-movies.xml")))

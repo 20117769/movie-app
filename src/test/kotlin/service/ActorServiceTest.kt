@@ -1,18 +1,19 @@
 package service
 
 import model.Actor
-
-import persistence.XMLSerializer
-
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
-
+import persistence.XMLSerializer
 import java.io.File
 
 class ActorServiceTest {
-
     private lateinit var emptyActorService: ActorService
     private lateinit var populatedActorService: ActorService
     private lateinit var actor1: Actor
@@ -198,7 +199,6 @@ class ActorServiceTest {
 
     @Nested
     inner class SearchMethods {
-
         @Test
         fun `searching by name finds the actor`() {
             val result = populatedActorService.searchActorsByName("Name2")
@@ -251,7 +251,6 @@ class ActorServiceTest {
 
     @Nested
     inner class ReportMethods {
-
         @Test
         fun `number of actors is 0 for an empty service`() {
             assertEquals(0, emptyActorService.numberOfActors())
@@ -289,7 +288,6 @@ class ActorServiceTest {
 
     @Nested
     inner class DeleteSavedFile {
-
         @Test
         fun `deleting the saved file returns true and removes the file`() {
             val service = ActorService(XMLSerializer(File("test-actors-delete.xml")))
@@ -320,7 +318,6 @@ class ActorServiceTest {
 
     @Nested
     inner class PersistenceTests {
-
         @Test
         fun `saving and loading an empty collection in XML doesn't crash app`() {
             val storingActors = ActorService(XMLSerializer(File("test-actors.xml")))

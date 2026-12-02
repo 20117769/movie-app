@@ -20,6 +20,18 @@ class RoleService(serializerType: Serializer) {
         return roles.removeIf { it.movieId == movieId && it.actorId == actorId }
     }
 
+    fun removeRolesForMovie(movieId: Int): Int {
+        val before = roles.size
+        roles.removeIf { it.movieId == movieId }
+        return before - roles.size
+    }
+
+    fun removeRolesForActor(actorId: Int): Int {
+        val before = roles.size
+        roles.removeIf { it.actorId == actorId }
+        return before - roles.size
+    }
+
     fun getRolesForMovie(movieId: Int): List<Role> {
         return roles.filter { it.movieId == movieId }
     }

@@ -12,6 +12,8 @@ import service.RoleService
 import utils.readNextInt
 import utils.readNextLine
 import utils.readNextChar
+import utils.readNextNonBlankLine
+import utils.readNextIntInRange
 
 import java.io.File
 
@@ -58,7 +60,7 @@ fun runMenu() {
 }
 
 fun main() {
-    logger.info { "Movie App Started" }
+
     runMenu()
     logger.info { "Movie App Exiting" }
 }
@@ -95,10 +97,10 @@ fun runMoviesMenu() {
 }
 
 fun addMovie() {
-    val title = readNextLine("Title: ")
-    val year = readNextInt("Year: ")
-    val genre = readNextLine("Genre: ")
-    val durationMinutes = readNextInt("Duration (minutes): ")
+    val title = readNextNonBlankLine("Title: ")
+    val year = readNextIntInRange("Year: ", 1800, 2100)
+    val genre = readNextNonBlankLine("Genre: ")
+    val durationMinutes = readNextIntInRange("Duration (minutes): ", 1, 1000)
 
     movieService.addMovie(Movie(0, title, year, genre, durationMinutes))
     println("Movie added")
@@ -122,10 +124,10 @@ fun updateMovie() {
         return
     }
 
-    val title = readNextLine("Enter Title: ")
-    val year = readNextInt("Enter Year: ")
-    val genre = readNextLine("Enter Genre: ")
-    val durationMinutes = readNextInt("Enter Duration (minutes): ")
+    val title = readNextNonBlankLine("Enter Title: ")
+    val year = readNextIntInRange("Enter Year: ", 1800, 2100)
+    val genre = readNextNonBlankLine("Enter Genre: ")
+    val durationMinutes = readNextIntInRange("Enter Duration (minutes): ", 1, 1000)
 
     if (movieService.updateMovie(id, Movie(id, title, year, genre, durationMinutes))) {
         println("Movie updated")
@@ -138,7 +140,9 @@ fun deleteMovie() {
     val id = readNextInt("Enter ID to delete: ")
 
     if (movieService.deleteMovie(id)) {
-        println("Movie deleted")
+        val removed = roleService.removeRolesForMovie(id)
+        logger.info { "Movie $id deleted with $removed roles" }
+        println("Movie deleted, $removed roles removed")
     } else {
         println("Not found")
     }
@@ -176,9 +180,9 @@ fun runActorsMenu() {
 }
 
 fun addActor() {
-    val name = readNextLine("Name: ")
-    val birthYear = readNextInt("Birth year: ")
-    val nationality = readNextLine("Nationality: ")
+    val name = readNextNonBlankLine("Name: ")
+    val birthYear = readNextIntInRange("Birth year: ", 1800, 2100)
+    val nationality = readNextNonBlankLine("Nationality: ")
 
     actorService.addActor(Actor(0, name, birthYear, nationality))
     println("Actor added")
@@ -202,9 +206,9 @@ fun updateActor() {
         return
     }
 
-    val name = readNextLine("Enter Name: ")
-    val birthYear = readNextInt("Enter Birth year: ")
-    val nationality = readNextLine("Enter Nationality: ")
+    val name = readNextNonBlankLine("Enter Name: ")
+    val birthYear = readNextIntInRange("Enter Birth year: ", 1800, 2100)
+    val nationality = readNextNonBlankLine("Enter Nationality: ")
 
     if (actorService.updateActor(id, Actor(id, name, birthYear, nationality))) {
         println("Actor updated")
@@ -217,7 +221,9 @@ fun deleteActor() {
     val id = readNextInt("Enter ID to delete: ")
 
     if (actorService.deleteActor(id)) {
-        println("Actor deleted")
+        val removed = roleService.removeRolesForActor(id)
+        logger.info { "Actor $id deleted with $removed roles" }
+        println("Actor deleted, $removed roles removed")
     } else {
         println("Not found")
     }
@@ -267,7 +273,7 @@ fun addRole() {
         return
     }
 
-    val characterName = readNextLine("Character name: ")
+    val characterName = readNextNonBlankLine("Character name: ")
 
     if (roleService.addRole(movieId, actorId, characterName)) {
         println("Role added")
@@ -556,6 +562,7 @@ fun save() {
         movieService.store()
         actorService.store()
         roleService.store()
+        logger.info { "Saved movies, actors and roles" }
         println("Saved")
     } catch (e: Exception) {
         System.err.println("Error writing to file: $e")
@@ -567,6 +574,7 @@ fun load() {
         movieService.load()
         actorService.load()
         roleService.load()
+        logger.info { "Loaded movies, actors and roles" }
         println("Loaded")
     } catch (e: Exception) {
         System.err.println("Error reading from file: $e")
@@ -584,6 +592,7 @@ fun deleteSavedFiles() {
         )
 
         if (results.any { it }) {
+            logger.info { "Saved files deleted" }
             println("Saved files deleted")
         } else {
             println("No saved files found")

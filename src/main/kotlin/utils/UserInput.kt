@@ -18,8 +18,9 @@ fun readNextDouble(prompt: String = ""): Double {
         print(prompt)
 
         val value = readln().trim().toDoubleOrNull()
-        if (value != null)
+        if (value != null) {
             return value
+        }
 
         println("Please enter a valid number.")
     }
@@ -30,8 +31,9 @@ fun readNextFloat(prompt: String = ""): Float {
         print(prompt)
 
         val value = readln().trim().toFloatOrNull()
-        if (value != null)
+        if (value != null) {
             return value
+        }
 
         println("Please enter a valid number.")
     }
@@ -42,7 +44,7 @@ fun readNextLine(prompt: String = ""): String {
     return readln()
 }
 
-fun readNextChar(prompt: String =""): Char {
+fun readNextChar(prompt: String = ""): Char {
     while (true) {
         print(prompt)
         val input = readln().trim()
@@ -56,11 +58,11 @@ fun readNextChar(prompt: String =""): Char {
 }
 
 fun readNextBoolean(prompt: String = ""): Boolean {
-    while (true){
+    while (true) {
         print(prompt)
-         when (readlnOrNull()?.trim()?.lowercase()) {
-            "yes", "y", "true" ->return true
-            "no", "n", "false" ->return false
+        when (readlnOrNull()?.trim()?.lowercase()) {
+            "yes", "y", "true" -> return true
+            "no", "n", "false" -> return false
             else -> println("Please enter y or n.")
         }
     }
@@ -75,7 +77,11 @@ fun readNextNonBlankLine(prompt: String = ""): String {
     return value
 }
 
-fun readNextIntInRange(prompt: String = "", min: Int, max: Int): Int {
+fun readNextIntInRange(
+    prompt: String = "",
+    min: Int,
+    max: Int,
+): Int {
     var value = readNextInt(prompt)
     while (value < min || value > max) {
         println("Please enter a number from $min to $max.")
@@ -83,4 +89,3 @@ fun readNextIntInRange(prompt: String = "", min: Int, max: Int): Int {
     }
     return value
 }
-

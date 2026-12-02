@@ -1,20 +1,15 @@
 import io.github.oshai.kotlinlogging.KotlinLogging
-
-import model.Movie
 import model.Actor
-
+import model.Movie
 import persistence.XMLSerializer
-
 import service.ActorService
 import service.MovieService
 import service.RoleService
-
-import utils.readNextInt
-import utils.readNextLine
 import utils.readNextChar
-import utils.readNextNonBlankLine
+import utils.readNextInt
 import utils.readNextIntInRange
-
+import utils.readNextLine
+import utils.readNextNonBlankLine
 import java.io.File
 
 private val logger = KotlinLogging.logger {}
@@ -23,7 +18,8 @@ val actorService = ActorService(XMLSerializer(File("actors.xml")))
 val roleService = RoleService(XMLSerializer(File("roles.xml")))
 
 fun mainMenu(): Int {
-    print("""
+    print(
+        """
          > ----------------------------------
          > |        MOVIE APP               |
          > ----------------------------------
@@ -37,7 +33,8 @@ fun mainMenu(): Int {
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
-         > """.trimMargin(">"))
+         > """.trimMargin(">"),
+    )
     return readNextInt("==>> ")
 }
 
@@ -60,13 +57,13 @@ fun runMenu() {
 }
 
 fun main() {
-
     runMenu()
     logger.info { "Movie App Exiting" }
 }
 
 fun moviesMenu(): Int {
-    print("""
+    print(
+        """
          > ----------------------------------
          > |        MOVIES                  |
          > ----------------------------------
@@ -77,7 +74,8 @@ fun moviesMenu(): Int {
          > ----------------------------------
          > |   0) Back                      |
          > ----------------------------------
-         > """.trimMargin(">"))
+         > """.trimMargin(">"),
+    )
     return readNextInt("==>> ")
 }
 
@@ -149,7 +147,8 @@ fun deleteMovie() {
 }
 
 fun actorsMenu(): Int {
-    print("""
+    print(
+        """
          > ----------------------------------
          > |        ACTORS                  |
          > ----------------------------------
@@ -160,7 +159,8 @@ fun actorsMenu(): Int {
          > ----------------------------------
          > |   0) Back                      |
          > ----------------------------------
-         > """.trimMargin(">"))
+         > """.trimMargin(">"),
+    )
     return readNextInt("==>> ")
 }
 
@@ -230,7 +230,8 @@ fun deleteActor() {
 }
 
 fun rolesMenu(): Int {
-    print("""
+    print(
+        """
          > ----------------------------------
          > |        ROLES                   |
          > ----------------------------------
@@ -241,7 +242,8 @@ fun rolesMenu(): Int {
          > ----------------------------------
          > |   0) Back                      |
          > ----------------------------------
-         > """.trimMargin(">"))
+         > """.trimMargin(">"),
+    )
     return readNextInt("==>> ")
 }
 
@@ -342,7 +344,8 @@ fun listRolesForActor() {
 }
 
 fun saveLoadMenu(): Int {
-    print("""
+    print(
+        """
          > ----------------------------------
          > |        SAVE / LOAD             |
          > ----------------------------------
@@ -352,7 +355,8 @@ fun saveLoadMenu(): Int {
          > ----------------------------------
          > |   0) Back                      |
          > ----------------------------------
-         > """.trimMargin(">"))
+         > """.trimMargin(">"),
+    )
     return readNextInt("==>> ")
 }
 
@@ -371,7 +375,8 @@ fun runSaveLoadMenu() {
 }
 
 fun searchMenu(): Int {
-    print("""
+    print(
+        """
          > ----------------------------------
          > |        SEARCH                  |
          > ----------------------------------
@@ -384,7 +389,8 @@ fun searchMenu(): Int {
          > ----------------------------------
          > |   0) Back                      |
          > ----------------------------------
-         > """.trimMargin(">"))
+         > """.trimMargin(">"),
+    )
     return readNextInt("==>> ")
 }
 
@@ -478,7 +484,8 @@ fun searchRolesByCharacterName() {
 }
 
 fun reportsMenu(): Int {
-    print("""
+    print(
+        """
          > ----------------------------------
          > |        REPORTS                 |
          > ----------------------------------
@@ -489,7 +496,8 @@ fun reportsMenu(): Int {
          > ----------------------------------
          > |   0) Back                      |
          > ----------------------------------
-         > """.trimMargin(">"))
+         > """.trimMargin(">"),
+    )
     return readNextInt("==>> ")
 }
 
@@ -585,11 +593,12 @@ fun deleteSavedFiles() {
     val answer = readNextChar("Delete all saved files? (y/n): ")
 
     if (answer == 'y' || answer == 'Y') {
-        val results = listOf(
-            movieService.deleteSavedFile(),
-            actorService.deleteSavedFile(),
-            roleService.deleteSavedFile()
-        )
+        val results =
+            listOf(
+                movieService.deleteSavedFile(),
+                actorService.deleteSavedFile(),
+                roleService.deleteSavedFile(),
+            )
 
         if (results.any { it }) {
             logger.info { "Saved files deleted" }

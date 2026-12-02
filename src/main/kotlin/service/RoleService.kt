@@ -11,20 +11,25 @@ actor, and uses a [Serializer] to save and load the roles.
 @property serializer the serializer used to read and write the roles.
 @constructor creates a role service that uses the given [serializerType].
  */
-class RoleService(serializerType: Serializer) {
-
+class RoleService(
+    serializerType: Serializer,
+) {
     private var serializer: Serializer = serializerType
     private var roles = ArrayList<Role>()
 
     /**
-    Adds an actor to a movie with a character name. An actor can only be added once to the same movie.
+     Adds an actor to a movie with a character name. An actor can only be added once to the same movie.
 
-    @param movieId the id of the movie.
-    @param actorId the id of the actor.
-    @param characterName the name of the character the actor plays.
-    @return `true` if the role was added, `false` if the actor is already in the movie.
+     @param movieId the id of the movie.
+     @param actorId the id of the actor.
+     @param characterName the name of the character the actor plays.
+     @return `true` if the role was added, `false` if the actor is already in the movie.
      */
-    fun addRole(movieId: Int, actorId: Int, characterName: String): Boolean {
+    fun addRole(
+        movieId: Int,
+        actorId: Int,
+        characterName: String,
+    ): Boolean {
         if (roles.any { it.movieId == movieId && it.actorId == actorId }) {
             return false
         }
@@ -33,21 +38,22 @@ class RoleService(serializerType: Serializer) {
     }
 
     /**
-    Removes the role of an actor in a movie.
+     Removes the role of an actor in a movie.
 
-    @param movieId the id of the movie.
-    @param actorId the id of the actor.
-    @return `true` if the role was removed, `false` if it was not found.
+     @param movieId the id of the movie.
+     @param actorId the id of the actor.
+     @return `true` if the role was removed, `false` if it was not found.
      */
-    fun removeRole(movieId: Int, actorId: Int): Boolean {
-        return roles.removeIf { it.movieId == movieId && it.actorId == actorId }
-    }
+    fun removeRole(
+        movieId: Int,
+        actorId: Int,
+    ): Boolean = roles.removeIf { it.movieId == movieId && it.actorId == actorId }
 
     /**
-    Removes all the roles of a movie. It is used when the movie is deleted.
+     Removes all the roles of a movie. It is used when the movie is deleted.
 
-    @param movieId the id of the movie.
-    @return the number of roles that were removed.
+     @param movieId the id of the movie.
+     @return the number of roles that were removed.
      */
     fun removeRolesForMovie(movieId: Int): Int {
         val before = roles.size
@@ -56,10 +62,10 @@ class RoleService(serializerType: Serializer) {
     }
 
     /**
-    Removes all the roles of an actor. It is used when the actor is deleted.
+     Removes all the roles of an actor. It is used when the actor is deleted.
 
-    @param actorId the id of the actor.
-    @return the number of roles that were removed.
+     @param actorId the id of the actor.
+     @return the number of roles that were removed.
      */
     fun removeRolesForActor(actorId: Int): Int {
         val before = roles.size
@@ -68,36 +74,31 @@ class RoleService(serializerType: Serializer) {
     }
 
     /**
-    Returns the roles of a movie.
+     Returns the roles of a movie.
 
-    @param movieId the id of the movie.
-    @return the roles in that movie.
+     @param movieId the id of the movie.
+     @return the roles in that movie.
      */
-    fun getRolesForMovie(movieId: Int): List<Role> {
-        return roles.filter { it.movieId == movieId }
-    }
+    fun getRolesForMovie(movieId: Int): List<Role> = roles.filter { it.movieId == movieId }
 
     /**
-    Returns the roles of an actor.
+     Returns the roles of an actor.
 
-    @param actorId the id of the actor.
-    @return the roles of that actor.
+     @param actorId the id of the actor.
+     @return the roles of that actor.
      */
-    fun getRolesForActor(actorId: Int): List<Role> {
-        return roles.filter { it.actorId == actorId }
-    }
+    fun getRolesForActor(actorId: Int): List<Role> = roles.filter { it.actorId == actorId }
 
     /**
-    Searches the roles by character name. The search ignores upper and lower case.
+     Searches the roles by character name. The search ignores upper and lower case.
 
-    @param name the text the character name must contain.
-    @return the roles whose character name contains the text.
+     @param name the text the character name must contain.
+     @return the roles whose character name contains the text.
      */
-    fun searchRolesByCharacterName(name: String): List<Role> =
-        roles.filter { it.characterName.contains(name, ignoreCase = true) }
+    fun searchRolesByCharacterName(name: String): List<Role> = roles.filter { it.characterName.contains(name, ignoreCase = true) }
 
     /**
-    Loads the roles from the file.
+     Loads the roles from the file.
      */
     fun load() {
         val array = serializer.read(Array<Role>::class.java)
@@ -105,31 +106,35 @@ class RoleService(serializerType: Serializer) {
     }
 
     /**
-    Saves the roles to the file.
+     Saves the roles to the file.
      */
     fun store() {
         serializer.write(roles)
     }
 
     /**
-    Deletes the file the roles are saved in.
+     Deletes the file the roles are saved in.
 
-    @return `true` if the file was deleted, `false` if it was not found.
+     @return `true` if the file was deleted, `false` if it was not found.
      */
     fun deleteSavedFile(): Boolean = serializer.delete()
 
     /**
-    Returns the number of roles.
+     Returns the number of roles.
 
-    @return the number of roles.
+     @return the number of roles.
      */
     fun numberOfRoles(): Int = roles.size
 
     /**
-    Counts the roles of each actor and sorts the actors from the most roles to the fewest.
+     Counts the roles of each actor and sorts the actors from the most roles to the fewest.
 
-    @return a list of pairs of an actor id and the number of roles of that actor.
+     @return a list of pairs of an actor id and the number of roles of that actor.
      */
     fun getRoleCountByActor(): List<Pair<Int, Int>> =
-        roles.groupingBy { it.actorId }.eachCount().toList().sortedByDescending { it.second }
+        roles
+            .groupingBy { it.actorId }
+            .eachCount()
+            .toList()
+            .sortedByDescending { it.second }
 }

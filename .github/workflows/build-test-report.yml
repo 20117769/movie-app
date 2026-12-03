@@ -29,3 +29,28 @@ jobs:
         with:
           name: Jar with Dependencies
           path: build/libs
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+
+      - uses: actions/checkout@v4
+
+      # Runs all the JUnit tests
+      - name: Run the Gradle Test
+        run: ./gradlew test --tests "*"
+
+      # Uploads the JUnit test report
+      - name: Archive Test report
+        uses: actions/upload-artifact@v4.4.2
+        with:
+          name: Test report
+          path: build/reports/tests/test
+
+      # Uploads the Jacoco code coverage report
+      - name: Archive Code Coverage report
+        uses: actions/upload-artifact@v4.4.2
+        with:
+          name: Code Coverage report
+          path: build/reports/jacoco/test/html

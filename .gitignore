@@ -43,3 +43,7 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### App data and test files ###
+/*.xml
+/*.json

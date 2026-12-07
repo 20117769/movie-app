@@ -83,6 +83,44 @@ class RoleServiceTest {
     }
 
     @Nested
+    inner class UpdateRoles {
+        @Test
+        fun `updating an existing role returns true`() {
+            assertTrue(populatedRoleService.updateRole(0, 0, "New name"))
+        }
+
+        @Test
+        fun `updating an existing role changes the character name`() {
+            populatedRoleService.updateRole(0, 0, "New name")
+            val role = populatedRoleService.getRolesForMovie(0).first { it.actorId == 0 }
+            assertEquals("New name", role.characterName)
+        }
+
+        @Test
+        fun `updating a role that does not exist returns false`() {
+            assertFalse(populatedRoleService.updateRole(5, 5, "New name"))
+        }
+
+        @Test
+        fun `updating a role in an empty service returns false`() {
+            assertFalse(emptyRoleService.updateRole(0, 0, "New name"))
+        }
+
+        @Test
+        fun `updating a role does not change the other roles`() {
+            populatedRoleService.updateRole(0, 0, "New name")
+            assertEquals("Char2", populatedRoleService.getRolesForMovie(0).first { it.actorId == 1 }.characterName)
+            assertEquals("Char3", populatedRoleService.getRolesForMovie(1).first().characterName)
+        }
+
+        @Test
+        fun `updating a role does not change the number of roles`() {
+            populatedRoleService.updateRole(0, 0, "New name")
+            assertEquals(4, populatedRoleService.numberOfRoles())
+        }
+    }
+
+    @Nested
     inner class RemoveRoles {
         @Test
         fun `removing an existing role returns true`() {

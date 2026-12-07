@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  # Triggers the workflow on push or pull request events but only for the "main" branch
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+jobs:
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - uses: actions/checkout@v4
+
+      # Runs the Gradle build task, but without running the JUnit tests
+      - name: Run the Gradle Build
+        run: ./gradlew build -x test
+
+      # Builds a 'fat' jar file with the dependencies from Gradle
+      - name: Archive Jar with Dependencies
+        uses: actions/upload-artifact@v4.4.2
+        with:
+          name: Jar with Dependencies
+          path: build/libs
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+
+      - uses: actions/checkout@v4
+
+      # Runs all the JUnit tests
+      - name: Run the Gradle Test
+        run: ./gradlew test --tests "*"
+
+      # Uploads the JUnit test report
+      - name: Archive Test report
+        uses: actions/upload-artifact@v4.4.2
+        with:
+          name: Test report
+          path: build/reports/tests/test
+
+      # Uploads the Jacoco code coverage report
+      - name: Archive Code Coverage report
+        uses: actions/upload-artifact@v4.4.2
+        with:
+          name: Code Coverage report
+          path: build/reports/jacoco/test/html
+
+  documentation:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+
+      - uses: actions/checkout@v4
+
+      # Generates the KDoc documentation with Dokka
+      - name: Generate KDoc documentation
+        run: ./gradlew dokkaGenerateHtml
+
+      # Uploads the generated documentation site
+      - name: Archive KDoc Documentation Site
+        uses: actions/upload-artifact@v4.4.2
+        with:
+          name: KDoc Documentation Site
+          path: build/dokka/html

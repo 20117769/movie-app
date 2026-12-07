@@ -236,9 +236,10 @@ fun rolesMenu(): Int {
          > |        ROLES                   |
          > ----------------------------------
          > |   1) Add a role                |
-         > |   2) Remove a role             |
-         > |   3) List roles of a movie     |
-         > |   4) List roles of an actor    |
+         > |   2) Update a role             |
+         > |   3) Remove a role             |
+         > |   4) List roles of a movie     |
+         > |   5) List roles of an actor    |
          > ----------------------------------
          > |   0) Back                      |
          > ----------------------------------
@@ -253,9 +254,10 @@ fun runRolesMenu() {
         input = rolesMenu()
         when (input) {
             1 -> addRole()
-            2 -> removeRole()
-            3 -> listRolesForMovie()
-            4 -> listRolesForActor()
+            2 -> updateRole()
+            3 -> removeRole()
+            4 -> listRolesForMovie()
+            5 -> listRolesForActor()
             0 -> println("Back to main menu")
             else -> println("Invalid Option")
         }
@@ -281,6 +283,26 @@ fun addRole() {
         println("Role added")
     } else {
         println("This actor is already in this movie")
+    }
+}
+
+fun updateRole() {
+    val movieId = readNextInt("Movie ID: ")
+    val actorId = readNextInt("Actor ID: ")
+    val role = roleService.getRolesForMovie(movieId).find { it.actorId == actorId }
+
+    if (role == null) {
+        println("Role not found")
+        return
+    }
+
+    println("Current character: ${role.characterName}")
+    val characterName = readNextNonBlankLine("New character name: ")
+
+    if (roleService.updateRole(movieId, actorId, characterName)) {
+        println("Role updated")
+    } else {
+        println("Not updated")
     }
 }
 

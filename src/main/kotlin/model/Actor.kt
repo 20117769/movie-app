@@ -1,12 +1,12 @@
 package model
 
 /**
-An actor in the app.
-
-@property id the unique id of the actor, set by the actor service.
-@property name the name of the actor.
-@property birthYear the year the actor was born.
-@property nationality the nationality of the actor.
+ * An actor. The id is set by ActorService when the actor is added.
+ *
+ * @property id the id of the actor
+ * @property name the name of the actor
+ * @property birthYear the year the actor was born
+ * @property nationality the nationality of the actor
  */
 data class Actor(
     var id: Int = 0,

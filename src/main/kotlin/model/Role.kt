@@ -1,12 +1,12 @@
 package model
 
 /**
-A role links one movie to one actor, and holds the name of the character.
-It is the association class of the many-to-many relationship between movies and actors.
-
-@property movieId the id of the movie.
-@property actorId the id of the actor.
-@property characterName the name of the character the actor plays in the movie.
+ * One actor in one movie, with the name of the character they play.
+ * A movie has many actors and an actor plays in many movies, so Role is the link between the two.
+ *
+ * @property movieId the id of the movie
+ * @property actorId the id of the actor
+ * @property characterName the name of the character in that movie
  */
 data class Role(
     var movieId: Int = 0,

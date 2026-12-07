@@ -5,10 +5,9 @@ import tools.jackson.module.kotlin.kotlinModule
 import java.io.File
 
 /**
-A [Serializer] that saves and loads objects as XML, using Jackson.
-
-@property file the file the objects are saved in.
-@constructor creates an XML serializer for the given [file].
+ * Saves and loads objects in an XML file, using Jackson.
+ *
+ * @property file the XML file
  */
 class XMLSerializer(
     private val file: File,
@@ -20,26 +19,26 @@ class XMLSerializer(
             .build()
 
     /**
-     Writes an object to the XML file.
-
-     @param obj the object to write.
+     * Writes [obj] to the XML file.
+     *
+     * @param obj the object to write
      */
     override fun write(obj: Any?) {
         mapper.writerWithDefaultPrettyPrinter().writeValue(file, obj)
     }
 
     /**
-     Reads an object from the XML file.
-
-     @param classType the class of the object to read.
-     @return the object read from the file.
+     * Reads an object of type [classType] from the XML file.
+     *
+     * @param classType the class of the object to read
+     * @return the object that was read
      */
     override fun <T> read(classType: Class<T>): T = mapper.readValue(file, classType)
 
     /**
-     Deletes the XML file.
-
-     @return `true` if the file was deleted, `false` if it was not found.
+     * Deletes the XML file.
+     *
+     * @return true if the file was deleted, false if there is no such file
      */
     override fun delete(): Boolean = file.delete()
 }

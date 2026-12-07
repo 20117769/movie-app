@@ -7,7 +7,7 @@ A movie has many actors and an actor plays in many movies. The link between them
 ## Features
 
 - Add, list, update and delete movies and actors.
-- Add and remove roles, and list the roles of a movie or an actor.
+- Add, update and remove roles, and list the roles of a movie or an actor.
 - Search movies by title, genre or year, actors by name or nationality, and roles by character name.
 - Reports: a summary, movies per genre, actors per nationality and the busiest actors.
 - Save and load all data as XML files.
@@ -49,29 +49,31 @@ src/main/kotlin
     utils              UserInput, functions for reading and checking input
 src/test/kotlin
     service            JUnit tests for the three services
+    persistence        JUnit tests for the JSON serializer
 ```
 
-The app uses a service based architecture. The services hold the logic and use the Serializer interface to save and load data, so the file format can change without changing the services.
+The app uses a service-based architecture. The services hold the logic and use the Serializer interface to save and load data, so the file format can change without changing the services.
 
 ## Gradle tasks
 
 ```
-./gradlew build                run the build, the tests and the checks
-./gradlew test                 run the JUnit tests and create the Jacoco report
-./gradlew ktlintCheck          check the code style
-./gradlew ktlintFormat         fix the code style
-./gradlew dokkaGenerateHtml    create the KDoc documentation
+./gradlew build                          run the build, the tests and the checks
+./gradlew test                           run the JUnit tests and create the Jacoco report
+./gradlew jacocoTestCoverageVerification fail if a service class has less than 90% coverage
+./gradlew ktlintCheck                    check the code style
+./gradlew ktlintFormat                   fix the code style
+./gradlew dokkaGenerateHtml              create the KDoc documentation
 ```
 
-The Jacoco coverage report is in build/reports/jacoco/test/html/index.html. The documentation is in build/dokka/html. The build creates a fat jar in build/libs that includes all dependencies.
+The Jacoco coverage report is in build/reports/jacoco/test/html/index.html. The documentation is in build/dokka/html. The build creates a fat jar in build/libs that includes all dependencies. The coverage check fails if any class in the service package has less than 90% coverage.
 
 ## Tests
 
-There are 141 JUnit tests for the three services. They cover normal cases, edge cases and error cases.
+There are 155 JUnit tests: 147 for the three services and 8 for the JSON serializer. They cover normal cases, edge cases and error cases. The service classes and both serializers have 100% test coverage.
 
 ## GitHub Actions
 
-The workflow in .github/workflows/build-test-report.yml runs on every push and pull request to main. It has three jobs: build, test and documentation. It uploads four artifacts: the jar with dependencies, the test report, the code coverage report and the KDoc documentation site.
+The workflow in .github/workflows/build-test-report.yml runs on every push and pull request to main. It has four jobs: build, test, lint and documentation. The test job also runs the coverage check. It uploads five artifacts: the jar with dependencies, the test report, the code coverage report, the ktlint report and the KDoc documentation site.
 
 ## Libraries
 
@@ -82,4 +84,4 @@ The workflow in .github/workflows/build-test-report.yml runs on every push and p
 
 ## Author
 
-Yehor Savin, student number 20117769, Software System Development Year 2, SETU.
+Yehor Savin, student number 20117769, Software System Development

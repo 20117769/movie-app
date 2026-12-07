@@ -19,7 +19,7 @@ jobs:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v4
 
-      # Runs the Gradle build task, but without running the JUnit tests
+      # Runs the Gradle Build task, but without running the JUnit tests
       - name: Run the Gradle Build
         run: ./gradlew build -x test
 
@@ -54,6 +54,29 @@ jobs:
         with:
           name: Code Coverage report
           path: build/reports/jacoco/test/html
+
+      # Fails the job if a service class has less than 90% coverage
+      - name: Check code coverage
+        run: ./gradlew jacocoTestCoverageVerification
+
+  lint:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+
+      - uses: actions/checkout@v4
+
+      # Checks the code style with ktlint
+      - name: Run ktlint
+        run: ./gradlew ktlintCheck
+
+      # Uploads the ktlint report, also when the check fails
+      - name: Archive ktlint report
+        if: always()
+        uses: actions/upload-artifact@v4.4.2
+        with:
+          name: Ktlint report
+          path: build/reports/ktlint
 
   documentation:
     needs: test
